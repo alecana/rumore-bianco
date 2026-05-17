@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+<title>Rumore Bianco</title>
+
+<!-- Open Graph / preview -->
+<meta property="og:title" content="Rumore Bianco">
+<meta property="og:description" content="Cosa si sente quando parlano tutti?">
+<meta property="og:type" content="video.other">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;700;900&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    color: #fff;
+    font-family: 'Archivo', -apple-system, BlinkMacSystemFont, sans-serif;
+    overscroll-behavior: none;
+    position: fixed;
+    inset: 0;
+  }
+
+  /* Schermata di avvio (tap to start) */
+  #intro {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    cursor: pointer;
+    transition: opacity 0.6s ease;
+    padding: 0 8vw;
+  }
+
+  #intro.hide {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .titolo {
+    font-family: 'Archivo', sans-serif;
+    font-weight: 900;
+    font-size: 13vw;
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 8vh;
+    color: #fff;
+    position: relative;
+  }
+
+  /* RGB split sul titolo */
+  .titolo::before,
+  .titolo::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+  .titolo::before {
+    color: #ff0033;
+    transform: translateX(-2px);
+  }
+  .titolo::after {
+    color: #00d4ff;
+    transform: translateX(2px);
+  }
+
+  /* Flicker leggero */
+  .titolo {
+    animation: flicker 4s infinite;
+  }
+  @keyframes flicker {
+    0%, 100%   { opacity: 1; }
+    47%        { opacity: 1; }
+    48%        { opacity: 0.85; }
+    49%        { opacity: 1; }
+    72%        { opacity: 0.92; }
+    73%        { opacity: 1; }
+  }
+
+  .domanda {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-weight: 400;
+    font-style: italic;
+    font-size: 4.2vw;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
+    text-align: center;
+    max-width: 80vw;
+    color: rgba(255,255,255,0.85);
+    margin-bottom: 12vh;
+  }
+
+  .tap {
+    position: absolute;
+    bottom: 8vh;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-family: 'Archivo', sans-serif;
+    font-size: 3vw;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    animation: pulse 2s infinite ease-in-out;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50%      { opacity: 1; }
+  }
+
+  .meta {
+    position: absolute;
+    top: max(3vh, env(safe-area-inset-top, 16px));
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-family: 'Archivo', sans-serif;
+    font-size: 2.6vw;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+  }
+
+  /* Video container */
+  #video-wrap {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+  }
+
+  #player {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+  }
+
+  /* Outro - frase finale dopo il video */
+  #outro {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.5s ease;
+    padding: 0 10vw;
+  }
+
+  #outro.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .frase-finale {
+    font-family: 'Source Serif 4', Georgia, serif;
+    font-weight: 400;
+    font-size: 5.5vw;
+    line-height: 1.45;
+    text-align: center;
+    color: #fff;
+    max-width: 85vw;
+  }
+
+  .frase-finale em {
+    font-style: italic;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .replay {
+    position: absolute;
+    bottom: max(8vh, env(safe-area-inset-bottom, 30px));
+    font-family: 'Archivo', sans-serif;
+    font-size: 3vw;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    background: none;
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 3vw 6vw;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 400;
+  }
+
+  .replay:hover, .replay:active {
+    color: #fff;
+    border-color: #fff;
+  }
+
+  /* Desktop adjustments */
+  @media (min-width: 768px) {
+    .titolo { font-size: 80px; }
+    .domanda { font-size: 22px; }
+    .tap { font-size: 13px; }
+    .meta { font-size: 11px; }
+    .frase-finale { font-size: 28px; }
+    .replay { font-size: 12px; padding: 14px 30px; }
+  }
+
+  /* Scanline overlay opzionale (sottile) */
+  #intro::after,
+  #outro::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(255,255,255,0.015) 0px,
+      rgba(255,255,255,0.015) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+    mix-blend-mode: overlay;
+  }
+</style>
+</head>
+<body>
+
+<!-- INTRO: tap to start (necessario per autoplay con audio su mobile) -->
+<div id="intro" onclick="avvia()">
+  <div class="meta">Tesi ITS · 2026</div>
+  <h1 class="titolo" data-text="RUMORE&nbsp;BIANCO">RUMORE&nbsp;BIANCO</h1>
+  <p class="domanda">Cosa si sente quando parlano tutti?</p>
+  <div class="tap">Tocca per iniziare</div>
+</div>
+
+<!-- VIDEO -->
+<div id="video-wrap">
+  <video id="player" playsinline webkit-playsinline preload="auto">
+    <source src="video.mp4" type="video/mp4">
+  </video>
+</div>
+
+<!-- OUTRO: frase finale dopo il video -->
+<div id="outro">
+  <p class="frase-finale">
+    Tutti parlano.<br>
+    Pochi vengono ascoltati.<br>
+    <em>Ho deciso di studiare la differenza.</em>
+  </p>
+  <button class="replay" onclick="replay()">Riguarda</button>
+</div>
+
+<script>
+  const intro = document.getElementById('intro');
+  const player = document.getElementById('player');
+  const outro = document.getElementById('outro');
+
+  function avvia() {
+    intro.classList.add('hide');
+    player.muted = false;
+    player.volume = 1;
+    const playPromise = player.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        // Fallback: prova muted (alcuni iOS bloccano audio iniziale)
+        player.muted = true;
+        player.play();
+      });
+    }
+  }
+
+  player.addEventListener('ended', () => {
+    outro.classList.add('show');
+  });
+
+  function replay() {
+    outro.classList.remove('show');
+    player.currentTime = 0;
+    player.muted = false;
+    player.play();
+  }
+
+  // Prevent iOS bounce
+  document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+
+  // Tap anywhere on intro
+  intro.addEventListener('touchstart', avvia, { once: true });
+</script>
+
+</body>
+</html>
